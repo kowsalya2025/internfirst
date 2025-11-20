@@ -1,0 +1,32 @@
+{% load static %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<h2>Pay for {{ template.name }}</h2>
+<p>Amount: ₹{{ template.price }}</p>
+
+<button id="pay-btn">Pay Now</button>
+
+<script>
+var options = {
+    "key": "{{ razorpay_key_id }}",
+    "amount": "{{ payment.amount }}", // in paise
+    "currency": "{{ payment.currency }}",
+    "name": "{{ template.name }}",
+    "order_id": "{{ payment.id }}",
+    "handler": function (response){
+        alert("Payment successful. Payment ID: " + response.razorpay_payment_id);
+        // Here you can call your Django view via AJAX to save payment
+    },
+    "prefill": {
+        "name": "Customer Name",
+        "email": "customer@example.com",
+        "contact": "9999999999"
+    },
+    "theme": {"color": "#f59e0b"}
+};
+document.getElementById('pay-btn').onclick = function(e){
+    var rzp1 = new Razorpay(options);
+    rzp1.open();
+    e.preventDefault();
+}
+</script>
