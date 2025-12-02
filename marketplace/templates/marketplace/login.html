@@ -1,22 +1,13 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Login</title>
-<style>
-  body {
-    font-family: 'Arial', sans-serif;
-    background: #f7f9fc;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;
-    margin: 0;
-  }
 
-  .login-container {
+{% extends "marketplace/base.html" %}
+{% load static %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+
+<style>
+.login-container {
     background: #fff;
     padding: 40px 30px;
     border-radius: 12px;
@@ -24,67 +15,70 @@
     width: 100%;
     max-width: 400px;
     text-align: center;
-  }
+    margin: 60px auto; /* keeps navbar stable */
+}
 
-  .login-container h2 {
+.login-container h2 {
     margin-bottom: 25px;
     color: #333;
-  }
+}
 
-  .login-container input {
+.login-container input {
     width: 100%;
     padding: 12px 15px;
     margin: 10px 0;
     border-radius: 8px;
     border: 1px solid #ccc;
     font-size: 16px;
-  }
+}
 
-  .login-container button {
+.login-container button {
     width: 100%;
     padding: 12px;
     margin-top: 15px;
     border: none;
     border-radius: 8px;
-    background-color: #007bff;
+    background-color: #7d3db8;
     color: #fff;
     font-size: 16px;
     cursor: pointer;
-    transition: background 0.3s;
-  }
+    transition: 0.3s;
+}
 
-  .login-container button:hover {
-    background-color: #0056b3;
-  }
+.login-container button:hover {
+    background-color: #5b2c91;
+}
 
-  .login-container p {
+.login-container p {
     margin-top: 20px;
     color: #555;
-  }
+}
 
-  .login-container a {
-    color: #007bff;
+.login-container a {
+    color: #7d3db8;
     text-decoration: none;
-  }
+}
 
-  .login-container a:hover {
+.login-container a:hover {
     text-decoration: underline;
-  }
+}
 </style>
-</head>
-<body>
 
 <div class="login-container">
-  <h2>Login</h2>
-  <form method="POST" action="{% url 'marketplace:login' %}">
-      {% csrf_token %}
-      <input type="text" name="username" placeholder="Username" required>
-      <input type="password" name="password" placeholder="Password" required>
-      <button type="submit">Login</button>
-  </form>
-  <p>Don't have an account? <a href="{% url 'marketplace:register' %}">Register</a></p>
+    <h2>Login</h2>
+
+    <form method="POST" action="{% url 'marketplace:login' %}">
+        {% csrf_token %}
+        <input type="text" name="username" placeholder="Username" required>
+        <input type="password" name="password" placeholder="Password" required>
+        <button type="submit">Login</button>
+    </form>
+
+    <p>Don't have an account? 
+        <a href="{% url 'marketplace:register' %}">Register</a>
+    </p>
 </div>
 
-</body>
-</html>
+{% endblock %}
+
 

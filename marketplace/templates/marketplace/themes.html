@@ -1,0 +1,52 @@
+{% extends "marketplace/base.html" %}
+{% load static %}
+
+{% block title %}Themes – Thememarket{% endblock %}
+
+{% block content %}
+<style>
+.card-img-top {
+    width: 100%;
+    height: 180px;      /* fixed height for all images */
+    object-fit: cover;  /* crops nicely without distortion */
+    border-radius: 6px 6px 0 0;
+}
+</style>
+
+<div class="container py-5">
+
+    <h2 class="text-center mb-4">Available Themes</h2>
+
+    <div class="row g-4">
+
+        {% for t in templates %}
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0">
+
+               {% if t.preview_image %}
+                <img src="{{ t.preview_image.url }}" class="card-img-top" alt="{{ t.name }}">
+                {% else %}
+                <img src="{% static 'marketplace/no-preview.png' %}" class="card-img-top" alt="No Preview">
+                {% endif %}
+
+
+                <div class="card-body text-center">
+                    <h5 class="card-title">{{ t.name }}</h5>
+                    <p class="text-muted">₹{{ t.price }}</p>
+
+                    <a href="{% url 'marketplace:template_detail' t.slug %}" 
+                       class="btn btn-primary btn-sm">
+                       Preview
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+
+    </div>
+
+</div>
+{% endblock %}
+
+
+

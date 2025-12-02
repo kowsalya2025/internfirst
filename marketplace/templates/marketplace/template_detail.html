@@ -1,101 +1,159 @@
-{% load static %}
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ template.name }}</title>
 
-<link rel="stylesheet" href="{% static 'marketplace/modern_business/css/style.css' %}">
+{% extends 'marketplace/base.html' %}
+{% load static %}
+{% block content %}
+
 <style>
-body { font-family: Arial,sans-serif; background: #f7f9fc; padding:20px; }
-.header { display:flex; justify-content:space-between; align-items:center; margin-bottom:30px; }
-.btn { padding:10px 16px; border-radius:6px; text-decoration:none; color:#fff; }
+body { font-family: Arial,sans-serif; background: #f7f9fc; }
+
+.page-container {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.btn {
+    padding: 10px 16px;
+    border-radius: 6px;
+    text-decoration: none;
+    color: #fff;
+}
+
 .btn-primary { background:#007bff; }
 .btn-success { background:#28a745; }
 .btn-secondary { background:#6c757d; }
-.center-wrap { max-width: 600px; margin: 50px auto; padding: 30px; text-align: center; border-radius: 12px; background: #fff; box-shadow: 0 5px 18px rgba(0,0,0,0.08); }
+
+.center-wrap {
+    max-width: 600px;
+    margin: 50px auto;
+    padding: 30px;
+    text-align: center;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 5px 18px rgba(0,0,0,0.08);
+}
 </style>
-</head>
-<body>
 
-<div class="header">
-    <h1>{{ template.name }}</h1>
-    <div>
-        {% if user.is_authenticated %}
-            <form method="post" action="{% url 'marketplace:logout' %}" style="display:inline;">
-    {% csrf_token %}
-    <button type="submit" class="btn btn-secondary">Logout</button>
-</form>
+<div class="page-container">
 
-        {% else %}
-            <a href="{% url 'marketplace:login' %}" class="btn btn-primary">Login</a>
-            <a href="{% url 'marketplace:register' %}" class="btn btn-success">Register</a>
-        {% endif %}
+    <div class="header">
+        <h1>{{ template.name }}</h1>
+
+        <!-- <div>
+            {% if user.is_authenticated %}
+                <form method="post" action="{% url 'marketplace:logout' %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-secondary">Logout</button>
+                </form>
+            {% else %}
+                <a href="{% url 'marketplace:login' %}" class="btn btn-primary">Login</a>
+                <a href="{% url 'marketplace:register' %}" class="btn btn-success">Register</a>
+            {% endif %}
+        </div> -->
     </div>
-</div>
 
-<div class="center-wrap">
-    <p>Price: ₹{{ template.price }}</p>
+    <div class="center-wrap action-box">
+
+    <p style="font-size: 22px; margin-bottom: 25px;">
+        Price: <strong>₹{{ template.price }}</strong>
+    </p>
 
     {% if user.is_authenticated %}
+
         {% if user == template.owner %}
-            <!-- Owner sees Publish button -->
             <form method="post" action="{% url 'marketplace:publish_template' template.id %}">
                 {% csrf_token %}
                 <button type="submit" class="btn btn-success">Publish Template</button>
             </form>
+
         {% else %}
             {% if purchased %}
-                <!-- Customer already purchased -->
-                <a href="{% url 'marketplace:download_template' template.id %}" class="btn btn-success">Download Template</a>
+                <a href="{% url 'marketplace:download_template' template.id %}" class="btn btn-success">
+                    Download Template
+                </a>
             {% else %}
-                <!-- Customer hasn’t purchased -->
                 <button id="payBtn" class="btn btn-primary">Pay ₹{{ template.price }}</button>
             {% endif %}
         {% endif %}
+
     {% else %}
-        <a href="{% url 'marketplace:login' %}?next={% url 'marketplace:template_detail' template.slug %}" class="btn btn-secondary">Login to purchase</a>
+        <a href="{% url 'marketplace:login' %}?next={% url 'marketplace:template_detail' template.slug %}" 
+           class="btn btn-secondary">
+           Login to purchase
+        </a>
     {% endif %}
+
+</div>
+
+
 </div>
 
 <!-- Razorpay -->
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
 <script>
 document.getElementById("payBtn")?.addEventListener("click", function () {
+
     fetch("{% url 'marketplace:create_order' template.id %}")
     .then(res => res.json())
     .then(data => {
+
         var options = {
             "key": data.key,
             "amount": data.amount,
             "currency": "INR",
             "name": data.template_name,
             "order_id": data.order_id,
-            "handler": function(response) {
+
+            "handler": function (response) {
+                const csrf = "{{ csrf_token }}";
+
                 fetch("{% url 'marketplace:verify_payment' %}", {
-                    method:"POST",
-                    headers:{"Content-Type":"application/x-www-form-urlencoded","X-CSRFToken":"{{ csrf_token }}"},
-                    body: "razorpay_payment_id="+response.razorpay_payment_id+"&razorpay_order_id="+response.razorpay_order_id+"&razorpay_signature="+response.razorpay_signature+"&template_id="+data.template_id
-                }).then(res=>res.json()).then(result=>{
-                    if(result.status==="success"){
-                        window.location.href="{% url 'marketplace:download_template' template.id %}";
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded",
+                        "X-CSRFToken": csrf
+                    },
+                    body:
+                        "razorpay_payment_id=" + response.razorpay_payment_id +
+                        "&razorpay_order_id=" + response.razorpay_order_id +
+                        "&razorpay_signature=" + response.razorpay_signature +
+                        "&template_id=" + data.template_id
+                })
+                .then(res => res.json())
+                .then(result => {
+                    if (result.status === "success") {
+                        window.location.href = "{% url 'marketplace:download_template' template.id %}";
                     } else {
-                        alert("Payment failed");
+                        alert("Payment verification failed!");
                     }
                 });
             },
-            "prefill":{"name":"{{ user.get_full_name }}","email":"{{ user.email }}"},
-            "theme":{"color":"#3399cc"}
+
+            "prefill": {
+                "name": "{{ user.get_full_name }}",
+                "email": "{{ user.email }}"
+            },
+
+            "theme": { "color": "#3399cc" }
         };
+
         var rzp = new Razorpay(options);
         rzp.open();
     });
 });
 </script>
 
-</body>
-</html>
+{% endblock %}
+
+
 
 
 

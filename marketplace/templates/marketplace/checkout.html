@@ -1,4 +1,9 @@
+
+
+{% extends 'marketplace/base.html' %}
 {% load static %}
+
+
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 
 <h2>Pay for {{ template.name }}</h2>
@@ -6,27 +11,47 @@
 
 <button id="pay-btn">Pay Now</button>
 
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script>
-var options = {
-    "key": "{{ razorpay_key_id }}",
-    "amount": "{{ payment.amount }}", // in paise
-    "currency": "{{ payment.currency }}",
-    "name": "{{ template.name }}",
-    "order_id": "{{ payment.id }}",
-    "handler": function (response){
-        alert("Payment successful. Payment ID: " + response.razorpay_payment_id);
-        // Here you can call your Django view via AJAX to save payment
-    },
-    "prefill": {
-        "name": "Customer Name",
-        "email": "customer@example.com",
-        "contact": "9999999999"
-    },
-    "theme": {"color": "#f59e0b"}
-};
-document.getElementById('pay-btn').onclick = function(e){
-    var rzp1 = new Razorpay(options);
-    rzp1.open();
+document.getElementById('rzp-button').onclick = function(e) {
     e.preventDefault();
-}
+    
+    fetch("{% url 'marketplace:checkout_cart' %}")
+        .then(response => response.json())
+        .then(data => {
+            var options = {
+                "key": data.key,
+                "amount": data.amount,
+                "currency": "INR",
+                "name": "Template Marketplace",
+                "description": "Cart Purchase",
+                "order_id": data.order_id,
+                "handler": function (response){
+                    fetch("{% url 'marketplace:verify_payment_cart' %}", {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                            'X-CSRFToken': '{{ csrf_token }}'
+                        },
+                        body: new URLSearchParams({
+                            'razorpay_payment_id': response.razorpay_payment_id,
+                            'razorpay_order_id': response.razorpay_order_id,
+                            'razorpay_signature': response.razorpay_signature
+                        })
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        if(data.status === 'success') {
+                            window.location.href = data.redirect;
+                        } else {
+                            alert('Payment verification failed!');
+                        }
+                    });
+                }
+            };
+            var rzp = new Razorpay(options);
+            rzp.open();
+        });
+};
 </script>

@@ -1,64 +1,109 @@
+{% extends "marketplace/base.html" %}
 {% load static %}
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Template Marketplace</title>
 
-<link rel="stylesheet" href="{% static 'marketplace.css' %}">
+{% block content %}
+
 <style>
-body { font-family: Arial, sans-serif; padding: 30px; background: #f9f9f9; }
-h1 { font-size: 32px; margin-bottom: 25px; color: #222; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
-.card { background: #fff; border-radius: 8px; padding: 16px; border: 1px solid #eee; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
-.card img { width: 100%; height: 160px; object-fit: cover; border-radius: 6px; margin-bottom: 12px; }
-.card h3 { margin: 0 0 8px; font-size: 20px; }
-.price { color: #ff6a00; font-weight: bold; margin-bottom: 10px; }
-.btn-preview, .btn-view { display: inline-block; margin-top: 10px; padding: 8px 12px; color: #fff; border-radius: 6px; text-decoration: none; }
+body { background: #f9f9f9; }
+
+/* Center page heading */
+.page-title {
+    text-align: center;
+    font-size: 32px;
+    margin-top: 35px;
+    margin-bottom: 35px;
+    color: #222;
+    font-weight: bold;
+}
+
+/* Center grid within container */
+.marketplace-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: center;
+}
+
+/* Grid layout centered */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 25px;
+    width: 100%;
+}
+
+/* Card design */
+.card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 16px;
+    border: 1px solid #eee;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+    text-align: center;
+}
+
+.card img {
+    width: 100%;
+    height: 170px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-bottom: 12px;
+}
+
+.card h3 {
+    margin: 0 0 8px;
+    font-size: 20px;
+}
+
+.price {
+    color: #ff6a00;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.btn-preview, .btn-view {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 8px 12px;
+    color: #fff;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 14px;
+}
+
 .btn-preview { background: #555; }
 .btn-view { background: #ff6a00; }
 .btn-view:hover { background: #d45500; }
-.header { display:flex; justify-content: flex-end; margin-bottom: 20px; }
-.header a { margin-left: 10px; padding: 8px 14px; border-radius: 6px; text-decoration: none; color: #fff; }
-.header .btn-login { background: #007bff; }
-.header .btn-register { background: #28a745; }
-.header .btn-logout { background: #6c757d; }
 </style>
-</head>
-<body>
 
-<div class="header">
-    {% if user.is_authenticated %}
-        <a href="{% url 'marketplace:logout' %}" class="btn-logout">Logout</a>
-    {% else %}
-        <a href="{% url 'marketplace:login' %}" class="btn-login">Login</a>
-        <a href="{% url 'marketplace:register' %}" class="btn-register">Register</a>
-    {% endif %}
-</div>
+<h1 class="page-title">Template Marketplace</h1>
 
-<h1>Template Marketplace</h1>
+<div class="marketplace-container">
+    <div class="grid">
+        {% for tpl in templates %}
+        <div class="card">
+            <img src="{% if tpl.preview_image %}{{ tpl.preview_image.url }}{% else %}{% static 'no-preview.png' %}{% endif %}" 
+                 alt="{{ tpl.name }}">
 
-<div class="grid">
-    {% for tpl in templates %}
-    <div class="card">
-        {% if tpl.preview_image %}
-            <img src="{{ tpl.preview_image.url }}" alt="{{ tpl.name }}">
-        {% else %}
-            <img src="{% static 'no-preview.png' %}" alt="Preview Not Available">
-        {% endif %}
-        <h3>{{ tpl.name }}</h3>
-        <p class="price">₹{{ tpl.price }}</p>
-        <p>{{ tpl.description|truncatewords:20 }}</p>
+            <h3>{{ tpl.name }}</h3>
+            <p class="price">₹{{ tpl.price }}</p>
+            <p>{{ tpl.description|truncatewords:20 }}</p>
 
-        <a href="{% url 'marketplace:preview_template' tpl.slug %}" class="btn-preview">Preview</a>
-        <a href="{% url 'marketplace:template_detail' tpl.slug %}" class="btn-view">Buy / View</a>
+            <a href="{% url 'marketplace:preview_template' tpl.slug %}" class="btn-preview">Preview</a>
+
+            <!-- Example: cart link in navbar -->
+       <a href="{% url 'marketplace:add_to_cart' tpl.id %}" class="btn-view">Add to Cart</a>
+
+
+        </div>
+        {% endfor %}
     </div>
-    {% endfor %}
 </div>
 
-</body>
-</html>
+{% endblock %}
+
+
+
 
 
 
